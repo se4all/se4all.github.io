@@ -223,10 +223,13 @@ html[data-theme="dark"] .btn.primary,html[data-contrast="high"] .btn.primary{col
 .pc-head{margin-top:56px}
 .person .aff:first-child{margin-top:2px}
 @media (max-width:820px){.pc{grid-template-columns:1fr}}
-.stat-row{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px}
-.stat{font-family:var(--font-display)}
-.stat b{font-size:2rem;font-weight:800;display:block;line-height:1;color:var(--teal-ink)}
-.stat span{color:var(--ink-3);font-size:.9rem}
+.glance{list-style:none;margin:0 0 56px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.glance li{position:relative;background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:22px 18px 18px;overflow:hidden}
+.glance li::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--c)}
+.glance b{display:block;font-family:var(--font-display);font-size:2.6rem;font-weight:800;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.glance span{display:block;margin-top:8px;color:var(--ink-2);font-size:.92rem;line-height:1.35}
+@media (max-width:1000px){.glance{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.glance{grid-template-columns:repeat(2,1fr)}.glance b{font-size:2.1rem}}
 
 /* ---------- contact ---------- */
 .contact-card{background:var(--navy);color:var(--paper);border-radius:22px;padding:clamp(28px,5vw,52px);display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}
@@ -443,6 +446,14 @@ footer .stmt{max-width:70ch;margin-top:14px}
 <!-- ================= COMMITTEE ================= -->
 <section id="committee">
   <div class="wrap">
+    <ul class="glance" aria-label="SE4All 2027 at a glance">
+      <li style="--c:var(--ring-1)"><b data-count="34">34</b><span>submissions</span></li>
+      <li style="--c:var(--ring-2)"><b data-count="10">10</b><span>organisers</span></li>
+      <li style="--c:var(--ring-3)"><b data-count="43">43</b><span>programme committee members</span></li>
+      <li style="--c:var(--ring-4)"><b data-count="10">10</b><span>countries</span></li>
+      <li style="--c:var(--ring-5)"><b data-count="4">4</b><span>continents</span></li>
+      <li style="--c:var(--ring-6)"><b data-count="3">3</b><span>reviews per paper</span></li>
+    </ul>
     <h2>Organising committee</h2>
     <p class="lead">Ten organisers from six countries and four continents, spanning software engineering, accessibility, formal methods, AI, machine learning, and data science.</p>
     <div class="people">
@@ -503,14 +514,6 @@ footer .stmt{max-width:70ch;margin-top:14px}
       <div class="person" style="--c:var(--ring-5)"><div class="av" aria-hidden="true">YC</div><div><b>Yehor Chernenko</b><div class="aff">Uber</div></div></div>
       <div class="person" style="--c:var(--ring-6)"><div class="av" aria-hidden="true">ZR</div><div><b>Zaino Rasool</b><div class="aff">Forman Christian College (A Chartered University), Pakistan</div></div></div>
       <div class="person" style="--c:var(--ring-1)"><div class="av" aria-hidden="true">ZB</div><div><b>Zeerak Babar</b><div class="aff">Google, USA</div></div></div>
-    </div>
-    <div class="pc">
-      <div class="stat-row" aria-label="Committee at a glance">
-        <div class="stat"><b>10</b><span>organisers</span></div>
-        <div class="stat"><b>10</b><span>countries</span></div>
-        <div class="stat"><b>4</b><span>continents</span></div>
-        <div class="stat"><b>3+</b><span>reviews per paper</span></div>
-      </div>
     </div>
   </div>
 </section>
@@ -647,6 +650,21 @@ footer .stmt{max-width:70ch;margin-top:14px}
     links.forEach(a=>{if(cur&&a.getAttribute('href')==='#'+cur.id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
   }
   document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  /* ---- at a glance count-up ---- */
+  (function(){
+    const nums=[...document.querySelectorAll('.glance b[data-count]')];
+    const reduced=document.documentElement.dataset.motion==='reduced'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if(reduced||!('IntersectionObserver' in window))return;
+    nums.forEach(n=>n.textContent='0');
+    const io=new IntersectionObserver(es=>es.forEach(e=>{
+      if(!e.isIntersecting)return;io.unobserve(e.target);
+      const end=+e.target.dataset.count,t0=performance.now(),dur=900;
+      const step=t=>{const k=Math.min(1,(t-t0)/dur);e.target.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);};
+      requestAnimationFrame(step);
+    }),{threshold:.6});
+    nums.forEach(n=>io.observe(n));
+  })();
 
   /* ---- countdown ---- */
   const deadline=new Date('2026-11-21T12:00:00Z'); // 20 Nov 2026, anywhere on Earth
